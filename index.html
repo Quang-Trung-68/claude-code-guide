@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hướng dẫn Claude Code cho Fullstack Engineer</title>
+<meta name="description" content="Tài liệu chi tiết, đầy đủ về cách sử dụng Claude Code dành cho lập trình viên Fullstack.">
+<style>
+  :root{
+    --bg:#0d1117; --bg-alt:#161b22; --bg-code:#1c2128; --border:#30363d;
+    --text:#e6edf3; --text-dim:#9da7b3; --accent:#d97757; --accent-2:#e8a87c;
+    --link:#79b8ff; --green:#3fb950; --yellow:#d29922; --red:#f85149;
+    --purple:#bc8cff; --radius:10px; --sidebar-w:290px;
+    --mono:'SF Mono',ui-monospace,'Cascadia Code','Fira Code',Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  }
+  html[data-theme="light"]{
+    --bg:#ffffff; --bg-alt:#f6f8fa; --bg-code:#f6f8fa; --border:#d0d7de;
+    --text:#1f2328; --text-dim:#636c76; --link:#0969da;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.7;font-size:16px}
+  a{color:var(--link);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* Progress bar */
+  #progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0;z-index:200;transition:width .1s}
+
+  /* Layout */
+  .layout{display:flex;max-width:1500px;margin:0 auto}
+  aside{width:var(--sidebar-w);flex-shrink:0;height:100vh;position:sticky;top:0;overflow-y:auto;border-right:1px solid var(--border);padding:24px 0;background:var(--bg-alt)}
+  aside .brand{padding:0 24px 18px;border-bottom:1px solid var(--border);margin-bottom:14px}
+  aside .brand h1{font-size:17px;display:flex;align-items:center;gap:9px}
+  aside .brand .logo{width:26px;height:26px;background:var(--accent);border-radius:7px;display:grid;place-items:center;font-size:15px;flex-shrink:0}
+  aside .brand p{font-size:12.5px;color:var(--text-dim);margin-top:5px}
+  nav a{display:block;padding:6px 24px 6px 22px;font-size:13.5px;color:var(--text-dim);border-left:3px solid transparent}
+  nav a:hover{color:var(--text);background:rgba(255,255,255,.03);text-decoration:none}
+  nav a.active{color:var(--accent-2);border-left-color:var(--accent);background:rgba(217,119,87,.08);font-weight:600}
+  nav .grp{padding:14px 24px 5px;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--text-dim);opacity:.65;font-weight:700}
+
+  main{flex:1;min-width:0;padding:46px 60px 120px;max-width:920px}
+  section{margin-bottom:54px;scroll-margin-top:20px}
+  h2{font-size:29px;margin-bottom:8px;padding-bottom:10px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:11px}
+  h2 .ico{font-size:24px}
+  h3{font-size:20px;margin:30px 0 12px;color:var(--accent-2)}
+  h4{font-size:16px;margin:22px 0 8px;color:var(--text)}
+  p{margin:11px 0}
+  ul,ol{margin:11px 0 11px 24px}
+  li{margin:6px 0}
+  strong{color:var(--text);font-weight:650}
+
+  code{font-family:var(--mono);font-size:13.5px;background:var(--bg-code);padding:2px 6px;border-radius:5px;border:1px solid var(--border);color:var(--accent-2)}
+  pre{background:var(--bg-code);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;overflow-x:auto;margin:14px 0;position:relative}
+  pre code{background:none;border:none;padding:0;color:var(--text);font-size:13.5px;line-height:1.6;display:block}
+  .cm{color:var(--text-dim)}    /* comment */
+  .kw{color:var(--purple)}       /* keyword */
+  .st{color:var(--green)}        /* string */
+  .cmd{color:var(--accent-2)}    /* command */
+  .fl{color:var(--link)}         /* flag */
+
+  .lead{font-size:18px;color:var(--text-dim);margin:14px 0 8px}
+  .callout{border-radius:var(--radius);padding:14px 18px;margin:16px 0;border:1px solid var(--border);border-left-width:4px;background:var(--bg-alt);font-size:14.5px}
+  .callout .t{font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+  .tip{border-left-color:var(--green)}.tip .t{color:var(--green)}
+  .warn{border-left-color:var(--yellow)}.warn .t{color:var(--yellow)}
+  .note{border-left-color:var(--link)}.note .t{color:var(--link)}
+  .danger{border-left-color:var(--red)}.danger .t{color:var(--red)}
+
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+  th,td{border:1px solid var(--border);padding:9px 13px;text-align:left;vertical-align:top}
+  th{background:var(--bg-alt);font-weight:650;white-space:nowrap}
+  td code{white-space:nowrap}
+  tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0}
+  .card{border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;background:var(--bg-alt)}
+  .card .ci{font-size:24px;margin-bottom:8px}
+  .card h4{margin:0 0 6px}
+  .card p{font-size:13.5px;color:var(--text-dim);margin:0}
+
+  .steps{counter-reset:s;list-style:none;margin-left:0}
+  .steps>li{counter-increment:s;position:relative;padding:2px 0 14px 44px;margin:0;border-left:2px solid var(--border);margin-left:15px}
+  .steps>li:last-child{border-left-color:transparent}
+  .steps>li::before{content:counter(s);position:absolute;left:-15px;top:0;width:30px;height:30px;background:var(--accent);color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+  .kbd{display:inline-block;font-family:var(--mono);font-size:12px;background:var(--bg-alt);border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:2px 8px;color:var(--text)}
+
+  .toggle{position:fixed;top:16px;right:20px;z-index:150;background:var(--bg-alt);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:17px}
+  .hamb{display:none}
+
+  .hero{background:linear-gradient(135deg,rgba(217,119,87,.14),rgba(188,140,255,.08));border:1px solid var(--border);border-radius:16px;padding:34px 34px 30px;margin-bottom:32px}
+  .hero h2{border:none;font-size:34px;margin-bottom:6px}
+  .hero .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .badge{font-size:12px;background:var(--bg-alt);border:1px solid var(--border);padding:4px 11px;border-radius:20px;color:var(--text-dim)}
+  footer{border-top:1px solid var(--border);padding-top:22px;margin-top:40px;color:var(--text-dim);font-size:13.5px}
+
+  @media(max-width:1000px){
+    aside{position:fixed;left:0;top:0;z-index:120;transform:translateX(-100%);transition:transform .25s;box-shadow:2px 0 20px rgba(0,0,0,.4)}
+    aside.open{transform:translateX(0)}
+    main{padding:64px 22px 90px}
+    .hamb{display:grid;place-items:center;position:fixed;top:16px;left:16px;z-index:150;width:40px;height:40px;background:var(--bg-alt);border:1px solid var(--border);color:var(--text);border-radius:9px;cursor:pointer;font-size:18px}
+    h2{font-size:24px}.hero h2{font-size:27px}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<button class="hamb" id="hamb" aria-label="menu">☰</button>
+<button class="toggle" id="themeBtn" aria-label="theme">🌙</button>
+
+<div class="layout">
+<aside id="sidebar">
+  <div class="brand">
+    <h1><span class="logo">✳</span> Claude Code</h1>
+    <p>Cẩm nang toàn diện cho Fullstack Engineer</p>
+  </div>
+  <nav id="nav">
+    <div class="grp">Bắt đầu</div>
+    <a href="#gioi-thieu">1. Claude Code là gì?</a>
+    <a href="#cai-dat">2. Cài đặt & khởi động</a>
+    <a href="#giao-dien">3. Giao diện & luồng làm việc</a>
+    <a href="#lenh-co-ban">4. Slash commands cơ bản</a>
+    <div class="grp">Nền tảng</div>
+    <a href="#prompt">5. Ra prompt hiệu quả</a>
+    <a href="#context">6. Context & CLAUDE.md</a>
+    <a href="#permissions">7. Quyền & Plan Mode</a>
+    <a href="#git">8. Làm việc với Git</a>
+    <div class="grp">Nâng cao</div>
+    <a href="#workflows">9. Workflow Fullstack</a>
+    <a href="#subagents">10. Subagents & song song</a>
+    <a href="#skills">11. Skills</a>
+    <a href="#mcp">12. MCP Servers</a>
+    <a href="#hooks">13. Hooks & Settings</a>
+    <a href="#ide">14. IDE & môi trường</a>
+    <div class="grp">Tham khảo</div>
+    <a href="#best-practices">15. Best Practices</a>
+    <a href="#phim-tat">16. Phím tắt</a>
+    <a href="#troubleshoot">17. Xử lý sự cố</a>
+  </nav>
+</aside>
+
+<main>
+  <div class="hero">
+    <h2>🚀 Hướng dẫn Claude Code toàn tập</h2>
+    <p class="lead">Tài liệu chi tiết giúp bạn — một <strong>Fullstack Engineer</strong> — khai thác tối đa Claude Code: từ cài đặt, ra prompt, đến các workflow thực chiến cho backend, frontend, database, test và review.</p>
+    <div class="badges">
+      <span class="badge">🧠 Model Opus 4.8 / Sonnet 5</span>
+      <span class="badge">💻 CLI · IDE · Web · Desktop</span>
+      <span class="badge">🇻🇳 Tiếng Việt</span>
+      <span class="badge">⏱️ Cập nhật 2026</span>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <section id="gioi-thieu">
+    <h2><span class="ico">✳️</span>1. Claude Code là gì?</h2>
+    <p><strong>Claude Code</strong> là công cụ lập trình bằng AI (agentic coding tool) của Anthropic, chạy ngay trong terminal, IDE hoặc trình duyệt. Khác với một chatbot thông thường, Claude Code là một <em>agent</em>: nó có thể tự đọc file, chạy lệnh, sửa code, chạy test, tạo commit và lặp lại cho đến khi hoàn thành nhiệm vụ — dưới sự giám sát của bạn.</p>
+
+    <h3>Điểm khác biệt so với autocomplete (Copilot...)</h3>
+    <div class="cards">
+      <div class="card"><div class="ci">🗂️</div><h4>Hiểu toàn bộ repo</h4><p>Tự tìm và đọc các file liên quan thay vì chỉ nhìn file đang mở.</p></div>
+      <div class="card"><div class="ci">⚙️</div><h4>Thực thi hành động</h4><p>Chạy lệnh shell, test, git, build — không chỉ gợi ý code.</p></div>
+      <div class="card"><div class="ci">🔁</div><h4>Lặp tự động</h4><p>Sửa → chạy test → thấy lỗi → sửa tiếp cho đến khi xanh.</p></div>
+      <div class="card"><div class="ci">🧩</div><h4>Mở rộng được</h4><p>MCP, Skills, Subagents, Hooks để tùy biến theo dự án.</p></div>
+    </div>
+
+    <h3>Vì sao hữu ích cho Fullstack?</h3>
+    <p>Fullstack nghĩa là bạn nhảy giữa nhiều tầng: React/Vue ở frontend, Node/Go/Python ở backend, SQL/Prisma ở database, cấu hình CI/CD. Claude Code giữ ngữ cảnh xuyên suốt các tầng đó, giúp bạn làm một feature từ API → service → UI → test trong một phiên làm việc.</p>
+    <div class="callout note"><div class="t">💡 Model</div>Phiên này chạy trên <strong>Opus 4.8</strong> — model mạnh nhất cho tác vụ code phức tạp. Với việc đơn giản/nhanh, bạn có thể chuyển sang <strong>Sonnet 5</strong> hoặc <strong>Haiku 4.5</strong> để tiết kiệm chi phí và tăng tốc.</div>
+  </section>
+
+  <!-- 2 -->
+  <section id="cai-dat">
+    <h2><span class="ico">📦</span>2. Cài đặt & khởi động</h2>
+
+    <h3>Cài đặt</h3>
+    <pre><code><span class="cm"># Cách 1: script cài chính thức (khuyến nghị)</span>
+curl -fsSL <span class="st">https://claude.ai/install.sh</span> | bash
+
+<span class="cm"># Cách 2: qua npm (cần Node.js 18+)</span>
+npm install -g <span class="st">@anthropic-ai/claude-code</span>
+
+<span class="cm"># Kiểm tra</span>
+claude --version</code></pre>
+
+    <h3>Khởi động lần đầu</h3>
+    <ol class="steps">
+      <li><strong>Vào thư mục dự án:</strong> <code>cd my-project</code></li>
+      <li><strong>Chạy:</strong> <code>claude</code> — lần đầu sẽ yêu cầu đăng nhập (Claude.ai hoặc API key).</li>
+      <li><strong>Tạo bộ nhớ dự án:</strong> gõ <code>/init</code> để Claude quét codebase và sinh file <code>CLAUDE.md</code>.</li>
+      <li><strong>Bắt đầu:</strong> mô tả việc bạn muốn làm bằng ngôn ngữ tự nhiên.</li>
+    </ol>
+
+    <h3>Các cách chạy khác</h3>
+    <table>
+      <tr><th>Lệnh</th><th>Mục đích</th></tr>
+      <tr><td><code>claude</code></td><td>Mở phiên tương tác (REPL).</td></tr>
+      <tr><td><code>claude "sửa lỗi login"</code></td><td>Bắt đầu phiên kèm prompt ngay.</td></tr>
+      <tr><td><code>claude -p "liệt kê route"</code></td><td>Chế độ <em>print</em>: chạy một lần, in kết quả rồi thoát (dùng trong script).</td></tr>
+      <tr><td><code>claude -c</code></td><td>Tiếp tục (continue) phiên gần nhất.</td></tr>
+      <tr><td><code>claude -r</code></td><td>Resume — chọn từ danh sách phiên cũ.</td></tr>
+      <tr><td><code>cat log.txt | claude -p "tóm tắt lỗi"</code></td><td>Đưa dữ liệu qua pipe vào Claude.</td></tr>
+    </table>
+    <div class="callout tip"><div class="t">✅ Mẹo</div>Chạy <code>claude</code> ở <strong>gốc repo</strong> (nơi có <code>.git</code>) để agent thấy được toàn bộ dự án và dùng git.</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="giao-dien">
+    <h2><span class="ico">🖥️</span>3. Giao diện & luồng làm việc</h2>
+    <p>Vòng lặp cơ bản của Claude Code rất đơn giản:</p>
+    <ol class="steps">
+      <li><strong>Bạn mô tả nhiệm vụ</strong> — càng rõ mục tiêu và ràng buộc càng tốt.</li>
+      <li><strong>Claude lập kế hoạch & hành động</strong> — đọc file, chạy lệnh, sửa code. Mỗi hành động "nguy hiểm" sẽ hỏi quyền bạn.</li>
+      <li><strong>Bạn duyệt</strong> — chấp nhận/từ chối, hoặc chỉnh hướng.</li>
+      <li><strong>Lặp lại</strong> đến khi xong, rồi review diff và commit.</li>
+    </ol>
+
+    <h3>Nhập liệu hữu ích trong phiên</h3>
+    <ul>
+      <li><strong>Nhiều dòng:</strong> <span class="kbd">\</span> + <span class="kbd">Enter</span>, hoặc <span class="kbd">Option</span>+<span class="kbd">Enter</span> (macOS).</li>
+      <li><strong>Tham chiếu file:</strong> gõ <code>@</code> rồi tên file để chèn đường dẫn (có autocomplete), ví dụ <code>@src/api/user.ts</code>.</li>
+      <li><strong>Dán ảnh:</strong> kéo-thả hoặc dán ảnh (screenshot lỗi, mockup UI) trực tiếp vào prompt.</li>
+      <li><strong>Ngắt giữa chừng:</strong> nhấn <span class="kbd">Esc</span> để dừng Claude, nhấn <span class="kbd">Esc</span> hai lần để sửa/quay lại tin nhắn trước.</li>
+    </ul>
+    <div class="callout warn"><div class="t">⚠️ Ngắt sớm khi lệch hướng</div>Nếu thấy Claude đi sai, đừng đợi — nhấn <span class="kbd">Esc</span> và chỉnh lại. Rẻ hơn nhiều so với để nó làm xong rồi sửa.</div>
+  </section>
+
+  <!-- 4 -->
+  <section id="lenh-co-ban">
+    <h2><span class="ico">⌨️</span>4. Slash commands cơ bản</h2>
+    <p>Gõ <code>/</code> trong phiên để mở danh sách lệnh. Những lệnh dùng nhiều nhất:</p>
+    <table>
+      <tr><th>Lệnh</th><th>Công dụng</th></tr>
+      <tr><td><code>/init</code></td><td>Sinh file <code>CLAUDE.md</code> mô tả codebase.</td></tr>
+      <tr><td><code>/clear</code></td><td>Xóa sạch context — dùng khi chuyển sang task mới không liên quan.</td></tr>
+      <tr><td><code>/compact</code></td><td>Nén lịch sử hội thoại để tiết kiệm context mà vẫn giữ tinh thần.</td></tr>
+      <tr><td><code>/model</code></td><td>Đổi model (Opus / Sonnet / Haiku).</td></tr>
+      <tr><td><code>/context</code></td><td>Xem mức sử dụng context hiện tại.</td></tr>
+      <tr><td><code>/review</code></td><td>Review một Pull Request.</td></tr>
+      <tr><td><code>/code-review</code></td><td>Review diff đang làm để tìm bug & chỗ đơn giản hóa.</td></tr>
+      <tr><td><code>/agents</code></td><td>Quản lý subagents (mở panel — chỉ trong terminal tương tác).</td></tr>
+      <tr><td><code>/mcp</code></td><td>Quản lý / xác thực MCP servers.</td></tr>
+      <tr><td><code>/config</code></td><td>Mở cấu hình (theme, model mặc định...).</td></tr>
+      <tr><td><code>/help</code></td><td>Trợ giúp và danh sách lệnh.</td></tr>
+      <tr><td><code>/vim</code></td><td>Bật chế độ soạn thảo kiểu Vim.</td></tr>
+    </table>
+    <div class="callout note"><div class="t">💡 Lệnh tùy chỉnh</div>Bạn có thể tạo slash command riêng cho dự án bằng cách thêm file Markdown vào <code>.claude/commands/</code>. Ví dụ <code>.claude/commands/deploy.md</code> → gõ <code>/deploy</code>.</div>
+  </section>
+
+  <!-- 5 -->
+  <section id="prompt">
+    <h2><span class="ico">✍️</span>5. Ra prompt hiệu quả</h2>
+    <p>Chất lượng đầu ra tỉ lệ thuận với chất lượng prompt. Vài nguyên tắc:</p>
+
+    <h3>Cụ thể về mục tiêu & ràng buộc</h3>
+    <pre><code><span class="cm"># ❌ Mơ hồ</span>
+Thêm auth vào app
+
+<span class="cm"># ✅ Cụ thể</span>
+Thêm đăng nhập bằng JWT cho Express API:
+- Endpoint POST /auth/login trả access token (15p) + refresh token (7 ngày)
+- Middleware requireAuth bảo vệ các route /api/*
+- Lưu refresh token hashed trong bảng users (Prisma)
+- Viết test cho happy path và sai mật khẩu</code></pre>
+
+    <h3>Cung cấp ngữ cảnh, chỉ điểm file</h3>
+    <p>Dùng <code>@</code> để trỏ file, dán log lỗi, dán mockup. "Theo pattern trong <code>@src/services/order.ts</code>, tạo <code>payment.ts</code> tương tự."</p>
+
+    <h3>Yêu cầu lập kế hoạch trước khi code</h3>
+    <p>Với task lớn: <em>"Hãy lập kế hoạch trước, đừng viết code cho đến khi tôi duyệt."</em> Hoặc dùng <strong>Plan Mode</strong> (mục 7).</p>
+
+    <h3>"Course correct" — chỉnh hướng liên tục</h3>
+    <ul>
+      <li>Chia nhỏ: đừng nhồi 10 việc vào 1 prompt. Làm từng bước, xác nhận rồi đi tiếp.</li>
+      <li>Nếu output chưa đúng, nói rõ chỗ sai thay vì "làm lại".</li>
+      <li>Dùng <code>/clear</code> khi chuyển chủ đề để tránh context "nhiễm bẩn".</li>
+    </ul>
+    <div class="callout tip"><div class="t">✅ Nói cho Claude biết cách kiểm chứng</div>Cho biết lệnh test/build/lint của dự án (<code>npm test</code>, <code>make lint</code>...). Claude sẽ tự chạy để tự kiểm tra kết quả — cực kỳ hiệu quả.</div>
+  </section>
+
+  <!-- 6 -->
+  <section id="context">
+    <h2><span class="ico">🧠</span>6. Context & CLAUDE.md</h2>
+    <p><code>CLAUDE.md</code> là file "trí nhớ dài hạn" của dự án — Claude tự đọc mỗi phiên. Đây là nơi ghi những gì bạn phải nhắc đi nhắc lại.</p>
+
+    <h3>Nên đưa gì vào CLAUDE.md?</h3>
+    <pre><code><span class="cm"># Dự án: E-commerce API</span>
+
+## Lệnh thường dùng
+- Dev: `npm run dev`
+- Test: `npm test` (Jest), chạy 1 file: `npm test -- user.test.ts`
+- Lint: `npm run lint` &nbsp;| Build: `npm run build`
+
+## Kiến trúc
+- Backend: Express + TypeScript, tầng controller → service → repository
+- DB: PostgreSQL qua Prisma (schema ở prisma/schema.prisma)
+- Frontend: Next.js 14 App Router, TanStack Query
+
+## Quy ước
+- KHÔNG dùng `any`. Ưu tiên type tường minh.
+- Mọi endpoint phải có test. Dùng zod để validate input.
+- Commit theo Conventional Commits.</code></pre>
+
+    <h3>Phân cấp bộ nhớ</h3>
+    <table>
+      <tr><th>File</th><th>Phạm vi</th></tr>
+      <tr><td><code>./CLAUDE.md</code></td><td>Cả nhóm dùng chung (commit vào git).</td></tr>
+      <tr><td><code>./CLAUDE.local.md</code></td><td>Riêng bạn, không commit (thêm vào .gitignore).</td></tr>
+      <tr><td><code>~/.claude/CLAUDE.md</code></td><td>Áp dụng cho mọi dự án của bạn.</td></tr>
+      <tr><td><code>src/module/CLAUDE.md</code></td><td>Ngữ cảnh riêng cho một thư mục con.</td></tr>
+    </table>
+
+    <h3>Quản lý context trong phiên</h3>
+    <ul>
+      <li><strong>Nhấn <code>#</code></strong> đầu dòng để ghi nhanh một ghi chú vào CLAUDE.md.</li>
+      <li><strong><code>/compact</code></strong> khi phiên dài — nén lại nhưng giữ ý chính.</li>
+      <li><strong><code>/clear</code></strong> giữa các task khác nhau để context luôn "sạch".</li>
+    </ul>
+    <div class="callout warn"><div class="t">⚠️ Đừng để CLAUDE.md phình to</div>File càng dài càng tốn context và loãng. Giữ ngắn gọn, chỉ ghi thứ thật sự quan trọng và ổn định.</div>
+  </section>
+
+  <!-- 7 -->
+  <section id="permissions">
+    <h2><span class="ico">🛡️</span>7. Quyền & Plan Mode</h2>
+    <p>Claude Code an toàn theo mặc định: nó xin phép trước khi làm việc có thể gây thay đổi (sửa file, chạy lệnh, push...).</p>
+
+    <h3>Các chế độ quyền (Permission Modes)</h3>
+    <table>
+      <tr><th>Chế độ</th><th>Hành vi</th></tr>
+      <tr><td><strong>Default</strong></td><td>Hỏi trước mỗi hành động ghi/chạy lệnh.</td></tr>
+      <tr><td><strong>Auto-accept edits</strong> (<span class="kbd">Shift</span>+<span class="kbd">Tab</span>)</td><td>Tự chấp nhận sửa file, nhưng vẫn hỏi các lệnh khác.</td></tr>
+      <tr><td><strong>Plan Mode</strong></td><td>Chỉ đọc & phân tích, KHÔNG sửa gì — dùng để lập kế hoạch/khảo sát.</td></tr>
+    </table>
+    <p>Nhấn <span class="kbd">Shift</span>+<span class="kbd">Tab</span> để xoay vòng qua các chế độ ngay trong phiên.</p>
+
+    <h3>Plan Mode — dùng cho task lớn</h3>
+    <p>Trong Plan Mode, Claude khảo sát codebase và trình bày <strong>kế hoạch</strong> để bạn duyệt trước khi động vào code. Lý tưởng khi: refactor lớn, thêm feature xuyên nhiều tầng, hoặc bạn chưa chắc về cách tiếp cận.</p>
+
+    <h3>Cấu hình quyền lâu dài</h3>
+    <p>Whitelist các lệnh an toàn để đỡ bị hỏi liên tục, trong <code>.claude/settings.json</code>:</p>
+    <pre><code>{
+  <span class="st">"permissions"</span>: {
+    <span class="st">"allow"</span>: [
+      <span class="st">"Bash(npm run test:*)"</span>,
+      <span class="st">"Bash(npm run lint)"</span>,
+      <span class="st">"Bash(git status)"</span>,
+      <span class="st">"Read(./src/**)"</span>
+    ],
+    <span class="st">"deny"</span>: [ <span class="st">"Bash(rm -rf:*)"</span> ]
+  }
+}</code></pre>
+    <div class="callout danger"><div class="t">⛔ Cẩn trọng với "bỏ qua quyền"</div>Có cờ chạy không hỏi quyền — chỉ dùng trong môi trường cô lập (sandbox/CI/Docker). Không bao giờ dùng trên máy có dữ liệu quan trọng nếu prompt đến từ nguồn không tin cậy.</div>
+  </section>
+
+  <!-- 8 -->
+  <section id="git">
+    <h2><span class="ico">🔀</span>8. Làm việc với Git</h2>
+    <p>Claude Code xử lý Git rất tốt — đây là một trong những công dụng giá trị nhất.</p>
+    <h3>Những việc Claude làm giúp bạn</h3>
+    <ul>
+      <li><strong>Commit thông minh:</strong> "commit các thay đổi này" → Claude tự xem diff, viết message theo phong cách repo.</li>
+      <li><strong>Viết PR:</strong> "tạo pull request" → sinh mô tả PR đầy đủ (dùng <code>gh</code>).</li>
+      <li><strong>Điều tra lịch sử:</strong> "commit nào gây ra lỗi này?", "ai sửa hàm này gần nhất và tại sao?".</li>
+      <li><strong>Xử lý conflict, rebase, cherry-pick</strong> khi được yêu cầu.</li>
+      <li><strong>Review PR:</strong> <code>/review 123</code> hoặc dán URL PR.</li>
+    </ul>
+    <pre><code><span class="cm"># Ví dụ prompt thực tế</span>
+"Tạo branch feature/cart-discount, implement giảm giá theo mã coupon
+ ở @src/services/cart.ts, viết test, rồi tạo PR mô tả rõ thay đổi."</code></pre>
+    <div class="callout tip"><div class="t">✅ Quy tắc an toàn</div>Claude chỉ commit/push khi bạn yêu cầu. Nếu đang ở nhánh mặc định (main), nó thường tạo branch mới trước. Bạn vẫn nên review diff trước khi merge.</div>
+  </section>
+
+  <!-- 9 -->
+  <section id="workflows">
+    <h2><span class="ico">🧑‍💻</span>9. Workflow Fullstack thực chiến</h2>
+    <p>Dưới đây là các "công thức" áp dụng ngay cho công việc hằng ngày.</p>
+
+    <h3>A. Xây một feature end-to-end</h3>
+    <ol class="steps">
+      <li>Bật <strong>Plan Mode</strong>, mô tả feature (DB → API → UI).</li>
+      <li>Duyệt kế hoạch, chỉnh nếu cần.</li>
+      <li>Cho Claude implement theo tầng: migration Prisma → service → controller → React component → test.</li>
+      <li>Yêu cầu chạy test + lint, sửa đến khi xanh.</li>
+      <li>Review diff → commit → tạo PR.</li>
+    </ol>
+
+    <h3>B. Debug có hệ thống</h3>
+    <pre><code>"Test `checkout.test.ts` fail với lỗi sau: [dán log].
+ Hãy tìm nguyên nhân gốc TRƯỚC khi sửa. Đừng đoán —
+ thêm log/kiểm chứng giả thuyết rồi mới đề xuất fix."</code></pre>
+    <p>Yêu cầu Claude tìm <strong>root cause</strong> thay vì vá triệu chứng. Đưa log đầy đủ, đường dẫn file, và cách tái hiện.</p>
+
+    <h3>C. Test-Driven Development</h3>
+    <p>"Viết test trước cho hàm <code>calculateShipping</code> (chưa tồn tại), chạy cho fail, rồi mới implement để test xanh." Claude tuân theo TDD rất tốt và giúp bạn tránh test giả.</p>
+
+    <h3>D. Refactor lớn</h3>
+    <p>Dùng Plan Mode + git worktree (mục 10) để cô lập. "Chuyển tầng data từ raw SQL sang Prisma, giữ nguyên hành vi, chạy full test sau mỗi module."</p>
+
+    <h3>E. Hiểu code lạ / onboard dự án mới</h3>
+    <pre><code>"Giải thích luồng xử lý một request từ khi vào /api/orders
+ đến khi trả response. Liệt kê các file chính và vai trò."</code></pre>
+
+    <h3>F. Frontend từ ảnh</h3>
+    <p>Dán <strong>screenshot/mockup</strong> UI → "Dựng component React + Tailwind khớp thiết kế này". Sau đó lặp bằng cách dán ảnh so sánh kết quả.</p>
+
+    <table>
+      <tr><th>Tình huống</th><th>Câu lệnh gợi ý</th></tr>
+      <tr><td>Tạo migration</td><td>"Thêm cột <code>status</code> vào bảng orders + migration Prisma."</td></tr>
+      <tr><td>Viết API docs</td><td>"Sinh OpenAPI spec cho các route trong <code>@src/routes</code>."</td></tr>
+      <tr><td>Tối ưu query</td><td>"Query này chậm, tìm N+1 và tối ưu."</td></tr>
+      <tr><td>Nâng test coverage</td><td>"Thêm test cho các nhánh chưa cover ở <code>@service/auth.ts</code>."</td></tr>
+    </table>
+  </section>
+
+  <!-- 10 -->
+  <section id="subagents">
+    <h2><span class="ico">🤖</span>10. Subagents & làm việc song song</h2>
+    <h3>Subagents</h3>
+    <p>Subagent là một "Claude con" có ngữ cảnh riêng, chuyên một việc — giúp giữ context của phiên chính gọn gàng và cho phép xử lý song song. Ví dụ agent <strong>Explore</strong> (chỉ đọc, tìm kiếm rộng), <strong>Plan</strong> (thiết kế), hoặc code-reviewer.</p>
+    <ul>
+      <li>Quản lý qua <code>/agents</code> (tạo agent tùy chỉnh với system prompt & tool riêng).</li>
+      <li>Định nghĩa file trong <code>.claude/agents/</code> để cả nhóm dùng chung.</li>
+      <li>Dùng cho: khảo sát codebase lớn, review nhiều góc nhìn, chạy nhiều task độc lập.</li>
+    </ul>
+
+    <h3>Git Worktrees — chạy nhiều phiên cùng lúc</h3>
+    <p>Muốn làm 2 feature song song mà không đụng nhau? Dùng git worktree để mỗi Claude làm trên một bản checkout riêng:</p>
+    <pre><code>git worktree add ../proj-feature-a feature-a
+cd ../proj-feature-a && claude   <span class="cm"># phiên 1</span>
+
+git worktree add ../proj-feature-b feature-b
+cd ../proj-feature-b && claude   <span class="cm"># phiên 2 (terminal khác)</span></code></pre>
+    <div class="callout note"><div class="t">💡 Khi nào cần?</div>Khi bạn có nhiều nhiệm vụ <strong>độc lập</strong>. Nếu chúng phụ thuộc nhau, làm tuần tự trong một phiên sẽ đỡ rối hơn.</div>
+  </section>
+
+  <!-- 11 -->
+  <section id="skills">
+    <h2><span class="ico">🎯</span>11. Skills</h2>
+    <p><strong>Skills</strong> là các gói hướng dẫn/quy trình đóng gói sẵn mà Claude tự kích hoạt khi phù hợp — ví dụ tạo file Word/Excel/PDF, review bảo mật, hay các quy trình chuyên biệt. Bạn gọi thủ công bằng cách gõ <code>/tên-skill</code>.</p>
+    <h3>Vài skill hữu ích cho dev</h3>
+    <table>
+      <tr><th>Skill</th><th>Dùng khi</th></tr>
+      <tr><td><code>/code-review</code></td><td>Review diff hiện tại tìm bug & chỗ đơn giản hóa.</td></tr>
+      <tr><td><code>/security-review</code></td><td>Rà soát bảo mật các thay đổi trên branch.</td></tr>
+      <tr><td><code>/init</code></td><td>Khởi tạo CLAUDE.md.</td></tr>
+      <tr><td><code>xlsx / docx / pptx / pdf</code></td><td>Sinh/đọc file Office, PDF (ví dụ export báo cáo).</td></tr>
+      <tr><td><code>deep-research</code></td><td>Nghiên cứu sâu, đa nguồn, có kiểm chứng & trích dẫn.</td></tr>
+    </table>
+    <div class="callout note"><div class="t">💡 Tự viết Skill</div>Bạn có thể tạo skill riêng cho quy trình của team (ví dụ "deploy staging", "chuẩn hóa migration"). Skill là thư mục có file mô tả + hướng dẫn, đặt trong <code>.claude/skills/</code>.</div>
+  </section>
+
+  <!-- 12 -->
+  <section id="mcp">
+    <h2><span class="ico">🔌</span>12. MCP Servers</h2>
+    <p><strong>MCP (Model Context Protocol)</strong> cho phép Claude kết nối tới công cụ/dịch vụ bên ngoài: database, GitHub, Sentry, Figma, Jira, Slack, Prisma... Nhờ đó Claude có thể truy vấn DB thật, đọc issue, xem thiết kế.</p>
+    <h3>Quản lý MCP</h3>
+    <pre><code><span class="cm"># Thêm một MCP server (ví dụ)</span>
+claude mcp add <span class="fl">--transport</span> stdio myserver <span class="st">"npx some-mcp-server"</span>
+
+<span class="cm"># Liệt kê / kiểm tra</span>
+claude mcp list
+
+<span class="cm"># Trong phiên: xác thực & xem trạng thái</span>
+/mcp</code></pre>
+    <h3>Ví dụ dùng cho Fullstack</h3>
+    <ul>
+      <li><strong>Database MCP:</strong> "Đếm số order tháng này" → Claude query DB thật.</li>
+      <li><strong>GitHub MCP:</strong> đọc/tạo issue, PR mà không rời terminal.</li>
+      <li><strong>Figma MCP:</strong> lấy spec thiết kế để dựng UI chính xác.</li>
+      <li><strong>Sentry MCP:</strong> lấy chi tiết lỗi production để debug.</li>
+    </ul>
+    <div class="callout warn"><div class="t">⚠️ Xác thực</div>Nhiều MCP cần OAuth/token. Trong phiên tương tác dùng <code>/mcp</code> để đăng nhập. Chỉ cài MCP từ nguồn tin cậy vì chúng có quyền truy cập dữ liệu.</div>
+  </section>
+
+  <!-- 13 -->
+  <section id="hooks">
+    <h2><span class="ico">🪝</span>13. Hooks & Settings</h2>
+    <h3>Settings</h3>
+    <p>Cấu hình nằm trong file JSON, theo thứ tự ưu tiên:</p>
+    <table>
+      <tr><th>File</th><th>Phạm vi</th></tr>
+      <tr><td><code>.claude/settings.json</code></td><td>Dự án (commit chung).</td></tr>
+      <tr><td><code>.claude/settings.local.json</code></td><td>Cá nhân trong dự án (không commit).</td></tr>
+      <tr><td><code>~/.claude/settings.json</code></td><td>Toàn cục.</td></tr>
+    </table>
+
+    <h3>Hooks — tự động hóa</h3>
+    <p>Hooks là lệnh shell chạy <strong>tự động</strong> tại các thời điểm nhất định của vòng đời agent. Chính <em>harness</em> chạy chúng, không phải Claude — nên chúng đáng tin cậy.</p>
+    <table>
+      <tr><th>Hook</th><th>Kích hoạt khi</th></tr>
+      <tr><td><code>PreToolUse</code></td><td>Trước khi Claude dùng một tool (có thể chặn).</td></tr>
+      <tr><td><code>PostToolUse</code></td><td>Sau khi tool chạy — hay dùng để auto-format/lint.</td></tr>
+      <tr><td><code>UserPromptSubmit</code></td><td>Khi bạn gửi prompt.</td></tr>
+      <tr><td><code>Stop</code></td><td>Khi Claude kết thúc lượt trả lời.</td></tr>
+    </table>
+    <pre><code><span class="cm">// Ví dụ: tự chạy prettier sau mỗi lần sửa file</span>
+{
+  <span class="st">"hooks"</span>: {
+    <span class="st">"PostToolUse"</span>: [{
+      <span class="st">"matcher"</span>: <span class="st">"Edit|Write"</span>,
+      <span class="st">"hooks"</span>: [{ <span class="st">"type"</span>: <span class="st">"command"</span>,
+        <span class="st">"command"</span>: <span class="st">"npx prettier --write $CLAUDE_FILE_PATHS"</span> }]
+    }]
+  }
+}</code></pre>
+    <div class="callout tip"><div class="t">✅ Ý tưởng hook cho Fullstack</div>Auto-format khi lưu · chạy typecheck sau mỗi edit · chặn edit vào file build · gửi thông báo khi task xong.</div>
+  </section>
+
+  <!-- 14 -->
+  <section id="ide">
+    <h2><span class="ico">🧰</span>14. IDE & môi trường</h2>
+    <div class="cards">
+      <div class="card"><div class="ci">💻</div><h4>Terminal (CLI)</h4><p>Chạy <code>claude</code> ở bất kỳ terminal nào — đầy đủ tính năng nhất.</p></div>
+      <div class="card"><div class="ci">🧩</div><h4>VS Code / JetBrains</h4><p>Cài extension để có diff inline, chọn context từ editor, chạy Claude ngay trong IDE.</p></div>
+      <div class="card"><div class="ci">🌐</div><h4>Web (claude.ai/code)</h4><p>Chạy trên trình duyệt, tiện cho phiên nhẹ hoặc trên máy khác.</p></div>
+      <div class="card"><div class="ci">🖥️</div><h4>Desktop app</h4><p>Ứng dụng Mac/Windows với giao diện đồ họa.</p></div>
+    </div>
+    <h3>Mẹo tích hợp IDE</h3>
+    <ul>
+      <li>Trong VS Code, code Claude sửa hiện dưới dạng <strong>diff</strong> để bạn duyệt trực quan.</li>
+      <li>Chọn (select) đoạn code trong editor rồi hỏi Claude — vùng chọn được đưa vào context.</li>
+      <li>Chạy CLI trong terminal tích hợp của IDE để vừa xem code vừa chat.</li>
+    </ul>
+    <div class="callout note"><div class="t">💡 Fast mode</div>Bật <code>/fast</code> để Claude Opus xuất kết quả nhanh hơn (không hạ cấp model), hữu ích khi lặp nhanh.</div>
+  </section>
+
+  <!-- 15 -->
+  <section id="best-practices">
+    <h2><span class="ico">⭐</span>15. Best Practices</h2>
+    <div class="cards">
+      <div class="card"><div class="ci">🎯</div><h4>Nhỏ & lặp</h4><p>Chia task lớn thành bước nhỏ, xác nhận từng bước thay vì một prompt khổng lồ.</p></div>
+      <div class="card"><div class="ci">📋</div><h4>Plan trước</h4><p>Task phức tạp → dùng Plan Mode, duyệt kế hoạch rồi mới code.</p></div>
+      <div class="card"><div class="ci">🧪</div><h4>Cho công cụ kiểm chứng</h4><p>Luôn cho Claude cách chạy test/lint để nó tự kiểm tra.</p></div>
+      <div class="card"><div class="ci">🧹</div><h4>Giữ context sạch</h4><p><code>/clear</code> giữa các task, <code>/compact</code> khi phiên dài.</p></div>
+      <div class="card"><div class="ci">📝</div><h4>Đầu tư CLAUDE.md</h4><p>Ghi lệnh, kiến trúc, quy ước — giảm phải nhắc lại.</p></div>
+      <div class="card"><div class="ci">👀</div><h4>Luôn review diff</h4><p>Bạn chịu trách nhiệm cho code. Đọc kỹ trước khi merge.</p></div>
+      <div class="card"><div class="ci">⛔</div><h4>Ngắt sớm</h4><p>Lệch hướng thì <span class="kbd">Esc</span> ngay, chỉnh lại — đừng đợi.</p></div>
+      <div class="card"><div class="ci">🔐</div><h4>Bảo mật</h4><p>Không đưa secret vào prompt/CLAUDE.md. Cẩn trọng với auto-accept.</p></div>
+    </div>
+    <div class="callout tip"><div class="t">✅ Tư duy đúng</div>Xem Claude Code như một <strong>đồng nghiệp senior nhanh nhưng cần review</strong>: giao việc rõ ràng, cung cấp ngữ cảnh, kiểm tra kết quả. Bạn là người lái, không phải người ngồi sau.</div>
+  </section>
+
+  <!-- 16 -->
+  <section id="phim-tat">
+    <h2><span class="ico">🎹</span>16. Phím tắt</h2>
+    <table>
+      <tr><th>Phím</th><th>Chức năng</th></tr>
+      <tr><td><span class="kbd">Esc</span></td><td>Dừng Claude đang chạy.</td></tr>
+      <tr><td><span class="kbd">Esc</span> <span class="kbd">Esc</span></td><td>Sửa/quay lại tin nhắn trước.</td></tr>
+      <tr><td><span class="kbd">Shift</span>+<span class="kbd">Tab</span></td><td>Đổi chế độ quyền (Default → Auto-accept → Plan).</td></tr>
+      <tr><td><span class="kbd">Ctrl</span>+<span class="kbd">C</span></td><td>Hủy input / thoát.</td></tr>
+      <tr><td><span class="kbd">Ctrl</span>+<span class="kbd">L</span></td><td>Xóa màn hình.</td></tr>
+      <tr><td><span class="kbd">Ctrl</span>+<span class="kbd">R</span></td><td>Tìm trong lịch sử lệnh.</td></tr>
+      <tr><td><span class="kbd">↑</span> / <span class="kbd">↓</span></td><td>Duyệt lịch sử prompt.</td></tr>
+      <tr><td><span class="kbd">\</span>+<span class="kbd">Enter</span></td><td>Xuống dòng (nhập nhiều dòng).</td></tr>
+      <tr><td><code>@</code></td><td>Autocomplete đường dẫn file.</td></tr>
+      <tr><td><code>/</code></td><td>Mở menu slash command.</td></tr>
+      <tr><td><code>#</code></td><td>Ghi nhanh vào CLAUDE.md.</td></tr>
+    </table>
+    <div class="callout note"><div class="t">💡</div>Bạn có thể tùy biến keybindings trong <code>~/.claude/keybindings.json</code>.</div>
+  </section>
+
+  <!-- 17 -->
+  <section id="troubleshoot">
+    <h2><span class="ico">🩺</span>17. Xử lý sự cố</h2>
+    <table>
+      <tr><th>Vấn đề</th><th>Cách xử lý</th></tr>
+      <tr><td>Claude "quên" ngữ cảnh</td><td>Phiên quá dài → <code>/compact</code>, hoặc đưa thông tin quan trọng vào CLAUDE.md.</td></tr>
+      <tr><td>Kết quả lan man / lệch</td><td><code>/clear</code> làm lại, prompt cụ thể hơn, chia nhỏ task.</td></tr>
+      <tr><td>Bị hỏi quyền quá nhiều</td><td>Whitelist lệnh an toàn trong <code>settings.json</code> hoặc dùng <code>/fewer-permission-prompts</code>.</td></tr>
+      <tr><td>MCP không kết nối</td><td><code>claude mcp list</code> để kiểm tra; <code>/mcp</code> để xác thực lại.</td></tr>
+      <tr><td>Chạy chậm / tốn token</td><td>Đổi sang Sonnet/Haiku với task đơn giản; giữ context gọn.</td></tr>
+      <tr><td>Cần chẩn đoán</td><td>Chạy <code>claude doctor</code> để kiểm tra cài đặt & môi trường.</td></tr>
+      <tr><td>Sửa nhầm, muốn hoàn tác</td><td>Dùng git (<code>git diff</code>, <code>git restore</code>). Đây là lý do nên commit thường xuyên.</td></tr>
+    </table>
+    <div class="callout tip"><div class="t">✅ Nguồn chính thức</div>Tài liệu đầy đủ: <a href="https://docs.anthropic.com/en/docs/claude-code" target="_blank" rel="noopener">docs.anthropic.com/en/docs/claude-code</a></div>
+
+    <footer>
+      <p><strong>Hướng dẫn Claude Code cho Fullstack Engineer</strong> — biên soạn bằng chính Claude Code.</p>
+      <p>Nội dung mang tính hướng dẫn thực hành; một số lệnh/tính năng có thể thay đổi theo phiên bản. Luôn tham chiếu tài liệu chính thức khi cần chi tiết cập nhật nhất.</p>
+    </footer>
+  </section>
+</main>
+</div>
+
+<script>
+(function(){
+  // Theme toggle
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=localStorage.getItem('cc-theme');
+  if(saved){root.setAttribute('data-theme',saved);btn.textContent=saved==='light'?'☀️':'🌙';}
+  btn.onclick=function(){
+    var cur=root.getAttribute('data-theme')==='light'?'':'light';
+    if(cur){root.setAttribute('data-theme','light');btn.textContent='☀️';}
+    else{root.removeAttribute('data-theme');btn.textContent='🌙';}
+    localStorage.setItem('cc-theme',cur||'dark');
+  };
+  // Mobile sidebar
+  var sb=document.getElementById('sidebar'), hb=document.getElementById('hamb');
+  hb.onclick=function(){sb.classList.toggle('open');};
+  sb.addEventListener('click',function(e){if(e.target.tagName==='A')sb.classList.remove('open');});
+  // Scroll progress + active nav
+  var links=[].slice.call(document.querySelectorAll('#nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  var bar=document.getElementById('progress');
+  function onScroll(){
+    var h=document.documentElement, st=h.scrollTop, sh=h.scrollHeight-h.clientHeight;
+    bar.style.width=(sh>0?(st/sh*100):0)+'%';
+    var idx=0;
+    for(var i=0;i<secs.length;i++){if(secs[i]&&secs[i].getBoundingClientRect().top<=120)idx=i;}
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+</script>
+</body>
+</html>
